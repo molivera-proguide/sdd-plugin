@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "sdd-model",
+  "description": "Marketplace del modelo SDD.",
+  "owner": {
+    "name": "Leo Oliver"
+  },
+  "plugins": [
+    {
+      "name": "sdd",
+      "source": "./",
+      "description": "Ciclo SDD con gates verificables."
+    }
+  ]
+}
