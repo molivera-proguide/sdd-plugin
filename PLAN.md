@@ -236,8 +236,8 @@ qué referencia leer según la tarea.
   "version": "1.0.0",
   "description": "Spec-Driven Development: ciclo refine → generate → validate → implement → review con gates verificables.",
   "author": { "name": "Leo Oliver" },
-  "homepage": "https://github.com/molivera-proguide/sdd-pluguin",
-  "repository": "https://github.com/molivera-proguide/sdd-pluguin",
+  "homepage": "https://github.com/molivera-proguide/sdd-plugin",
+  "repository": "https://github.com/molivera-proguide/sdd-plugin",
   "license": "MIT",
   "keywords": ["sdd", "spec-driven", "workflow", "governance"]
 }
@@ -264,7 +264,7 @@ qué referencia leer según la tarea.
 ### Instalación (lo que corre el TL)
 
 ```bash
-claude plugin marketplace add molivera-proguide/sdd-pluguin --scope user
+claude plugin marketplace add molivera-proguide/sdd-plugin --scope user
 claude plugin install sdd@sdd-model --scope user
 ```
 
@@ -276,7 +276,7 @@ si una sesión abierta todavía no lo ve, ejecutar `/reload-plugins`.
 ## 8. Estructura final del repo
 
 ```
-sdd-pluguin/
+sdd-plugin/
 ├── .claude-plugin/
 │   ├── plugin.json
 │   └── marketplace.json

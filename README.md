@@ -5,7 +5,7 @@ Plugin instalable de Spec-Driven Development. Convierte un brief en artefactos p
 ## Instalación
 
 ```bash
-claude plugin marketplace add molivera-proguide/sdd-pluguin --scope user
+claude plugin marketplace add molivera-proguide/sdd-plugin --scope user
 claude plugin install sdd@sdd-model --scope user
 ```
 
