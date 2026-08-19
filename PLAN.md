@@ -1,5 +1,11 @@
 # Plan — Plugin SDD para Claude Code
 
+> **Este documento describe la v1.0 y se conserva como registro de diseño.**
+> La v1.1 lleva el modelo completo al plugin —20 comandos, dos skills, auditor
+> determinista, kanban y hook— y está diseñada en [PLAN-port.md](PLAN-port.md).
+> Cuatro decisiones de §3 quedaron revertidas ahí: "markdown puro sin scripts",
+> "sin `DECISIONS.md`", "el grafo no se genera" y el alcance de §2.
+>
 > Estado: v1 implementada y validada por la CLI de Claude Code; smoke funcional pendiente.
 > Última actualización: 2026-08-08
 
@@ -59,12 +65,12 @@ frontmatter, `allowed-tools`, skills y `AskUserQuestion`.
 | Decisión | Por qué | Consecuencia asumida |
 |---|---|---|
 | Solo los 5 del ciclo + metrics + dispatcher | Son los que tienen gates duros entre sí | Los satélites se quedan en `sdd-model-v1.1` |
-| `/sdd-log` afuera | El equipo no va a registrar decisiones formalmente | Sin `DECISIONS.md`. Los gates siguen frenando, pero los desvíos no quedan asentados |
+| ~~`/sdd-log` afuera~~ | El equipo no va a registrar decisiones formalmente | Sin `DECISIONS.md` · **revertida en v1.1**, con la mitad del alcance: registra desvíos, no autoriza saltos de gate — eso vive en los bloques `## * Override` |
 | Gobernanza como skill | Un plugin no puede escribir `CLAUDE.md` en el proyecto del dev | Las reglas viajan con la instalación |
 | Nombres canónicos namespaced | Claude Code usa el namespace del plugin para evitar colisiones | Los siete se publican como `/sdd:status`, `/sdd:refine`, etc. El dispatcher se llama `status` para no repetir la palabra y para decir qué hace |
-| Markdown puro, sin scripts | Portabilidad a cualquier stack, sin Node ni rutas de plugin en runtime | El dispatcher detecta estado leyendo archivos, no ejecutando un `.mjs` |
+| ~~Markdown puro, sin scripts~~ | Portabilidad a cualquier stack, sin Node ni rutas de plugin en runtime | El dispatcher detecta estado leyendo archivos, no ejecutando un `.mjs` · **revertida en v1.1**: el auditor y el kanban viajan sin dependencias npm, y `/sdd:health` cae a prosa si no hay Node |
 | Sin gestor de paquetes | Un plugin para proyectos nuevos no puede asumir ecosistema | `plan.md` declara los comandos del proyecto |
-| El grafo no se genera | En el plugin nadie lo lee: los que lo usaban para routing (`/sdd-task`, `/sdd-fix`) están afuera | Se reactiva si esos comandos entran |
+| ~~El grafo no se genera~~ | En el plugin nadie lo lee: los que lo usaban para routing (`/sdd-task`, `/sdd-fix`) están afuera | Se reactiva si esos comandos entran · **revertida en v1.1**: entraron los dos, y `/sdd:scan` lo genera |
 | Cursor afuera | Acoplamiento a una suscripción que puede desaparecer | La delegación puede pasar igual: `cursor-pluguins-cc` ya es invocable por el modelo, sin que SDD la orqueste |
 | Subagentes a v1.1 | Primero medir cuánto contexto consume implement de verdad | Hoy implement corre inline, que es la garantía más fuerte de TDD |
 
@@ -335,13 +341,13 @@ saber qué ejecutar. Sin esa sección no tienen qué correr.
 
 ## 10. Deuda conocida y aceptada
 
-| Ítem | Impacto | Decisión |
-|---|---|---|
-| Sin `DECISIONS.md` | Los desvíos del brief no quedan asentados. El campo `decisions` de `features.yaml` queda vacío | Aceptado. La referencia en review quedó condicional a que el archivo exista |
-| Sin auditoría determinista | Nada verifica el registro con el tiempo (era `sdd-audit.mjs` + `/sdd-health`) | Aceptado en v1 |
-| Sin brownfield | Las ramas `existing-arch.md` de los 5 comandos quedan inertes sin `/sdd-scan` | Irrelevante para proyectos nuevos; las ramas se dejan por si entra |
-| Sin ahorro de contexto | El plugin no lo provee; depende del harness | Ver v1.1 |
-| `/sdd-e2e` mencionado en review | Una línea, anotada como no incluida | Deliberado: si el equipo tiene el modelo completo, el bloque `## E2E` se aprovecha |
+| Ítem | Impacto | Decisión | Estado en v1.1 |
+|---|---|---|---|
+| Sin `DECISIONS.md` | Los desvíos del brief no quedan asentados. El campo `decisions` de `features.yaml` queda vacío | Aceptado. La referencia en review quedó condicional a que el archivo exista | **Resuelto** — `/sdd:log` con IDs `DNNN` |
+| Sin auditoría determinista | Nada verifica el registro con el tiempo (era `sdd-audit.mjs` + `/sdd-health`) | Aceptado en v1 | **Resuelto** — `scripts/sdd-audit.mjs` sin dependencias, consumido por `/sdd:health` |
+| Sin brownfield | Las ramas `existing-arch.md` de los 5 comandos quedan inertes sin `/sdd-scan` | Irrelevante para proyectos nuevos; las ramas se dejan por si entra | **Resuelto** — `/sdd:scan` las activa |
+| Sin ahorro de contexto | El plugin no lo provee; depende del harness | Ver v1.1 | Sigue abierto. `/sdd:context-budget` ahora lo mide; los subagentes pasan a v1.2 |
+| `/sdd-e2e` mencionado en review | Una línea, anotada como no incluida | Deliberado: si el equipo tiene el modelo completo, el bloque `## E2E` se aprovecha | Sin cambio, por decisión |
 
 ---
 

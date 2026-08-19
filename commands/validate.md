@@ -12,7 +12,7 @@ Cargá `sdd:governance` antes de empezar.
 
 Usá `$ARGUMENTS` si contiene un único `feature_id` válido y su carpeta existe. Sin argumento:
 
-1. Usá la única entrada `OPEN` de `specs/_registry/features.yaml`.
+1. Usá la única entrada `OPEN` de `specs/_registry/features.yaml` cuyo `type` sea `feature` o esté ausente. Ignorá las entradas `type: fix`: no tienen carpeta ni artefactos que validar.
 2. Si hay varias, listá `id`, `owner` y `sprint`, preguntá cuál validar y PARÁ.
 3. Si el registro no existe, aplicá el mismo criterio sobre `specs/*/feature.status.md` y avisá que falta el registro.
 4. Si el registro y `feature.status.md` no coinciden, o la feature no está `OPEN`, reportá la inconsistencia y PARÁ.
@@ -37,7 +37,7 @@ Para cada requisito verificable del snapshot `input.md`, comprobá:
 3. Hay un principio en `constitution.md` que lo protege cuando es una restricción.
 4. Ninguna task implementa algo de `## Fuera de scope (v1)`.
 5. Cada task declara al menos un `touches`; su unión coincide exactamente con `touches` de la entrada del registro.
-6. La unión recalculada no colisiona con una feature `OPEN` de otro owner. Si colisiona, reportá los archivos y esperá una decisión humana.
+6. La unión recalculada no colisiona con ninguna otra entrada `OPEN` de otro owner del registro, sea `type: feature` o `type: fix`; una entrada sin `type` cuenta como `feature`. Si colisiona, reportá los archivos, el `id`, el `type` y el owner, y esperá una decisión humana.
 
 Si falta el registro o sus `touches` están desactualizados, contalo como gap bloqueante y mostrale al humano la unión esperada; no actualices el registro silenciosamente.
 
@@ -73,7 +73,7 @@ Contá cada requisito parcial o sin cobertura una sola vez. Si hay alguno, indic
 
 ## Registrar el gate
 
-Agregá al final de `metrics/[feature_id]-metrics.md`, creándolo si no existe, un único bloque por ejecución:
+Agregá al final de `metrics/[feature_id]-metrics.md` un único bloque por ejecución. Si el archivo no existe, crealo; y si la carpeta `metrics/` tampoco existe, creala junto con su `README.md` copiado desde `${CLAUDE_PLUGIN_ROOT}/templates/metrics-README.md`. Este comando es el primero del ciclo que escribe ahí, así que es el dueño de ese andamiaje. Nunca sobrescribas un README existente.
 
 ```markdown
 ## Validate — [timestamp ISO 8601]

@@ -1,0 +1,27 @@
+# Registro maestro de features — mantenido por los comandos SDD
+#
+# /sdd:generate agrega entradas · /sdd:fix agrega entradas type: fix
+# /sdd:review cierra features · /sdd:health audita la consistencia
+#
+# El auditor determinista del plugin verifica este archivo contra specs/,
+# graph/ y metrics/. Lo que el auditor ya verifica, los agentes no lo recalculan.
+#
+# Este archivo arranca vacío: las entradas las escriben los comandos.
+#
+# Esquema de cada entrada:
+#   - id: 001-nombre-corto        # = nombre de carpeta en specs/ (las de type: fix no tienen carpeta)
+#     type: feature               # feature (default si falta) | fix
+#     status: OPEN                # OPEN | CLOSED | BLOCKED
+#     domain: nombre-dominio      # debe existir en graph/domain.yaml si el grafo existe
+#     owner: quien-la-trabaja
+#     sprint: 2026-SNN            # archivo en specs/_registry/sprints/ o null
+#     created: YYYY-MM-DD
+#     closed: null                # fecha ISO 8601 al cerrar
+#     touches:                    # rutas exactas que crea o modifica, con / y sin globs
+#       - src/...
+#     decisions: []               # IDs DNNN de DECISIONS.md relacionados
+#
+# Colisiones: antes de tocar archivos, se intersectan los touches de la entrada
+# actual con los de toda otra entrada OPEN de otro owner — feature o fix.
+
+features: []

@@ -1,0 +1,42 @@
+# Plantilla de CI — copiala a .github/workflows/sdd-audit.yml
+#
+# Corre el auditor determinista del modelo SDD en cada push y PR.
+# Es el linter del proceso: el cumplimiento no depende de buena voluntad.
+#
+# Requiere que el plugin sdd esté disponible en el runner. La forma más simple
+# es vendorizar scripts/ del plugin en el repo; si no, ajustá SDD_SCRIPTS.
+
+name: SDD Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Auditar consistencia del modelo SDD
+        env:
+          SDD_SCRIPTS: .sdd/scripts
+        run: node "$SDD_SCRIPTS/sdd-audit.mjs" .
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gitleaks necesita historial para escanear los commits del PR
+
+      - name: Escanear secretos
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
