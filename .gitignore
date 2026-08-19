@@ -11,3 +11,12 @@ drafts/
 specs/
 metrics/
 input.md
+DECISIONS.md
+existing-arch.md
+checklist.md
+graph/
+handoffs/
+
+# Derivados que generan los comandos
+test-fixture/
+kanban.html

@@ -12,9 +12,11 @@ Cargá `sdd:governance` antes de empezar.
 
 Usá `$ARGUMENTS` si contiene un único `feature_id` válido y su carpeta existe. Sin argumento:
 
-1. Usá la única entrada `OPEN` de `specs/_registry/features.yaml`.
+1. Usá la única entrada `OPEN` de `specs/_registry/features.yaml` cuyo `type` sea `feature` o esté ausente. Ignorá las entradas `type: fix`: sus cambios van por `/sdd:fix`.
 2. Si hay varias, listá `id`, `owner` y `sprint`, preguntá cuál implementar y PARÁ.
 3. Si no existe el registro, reportá que no se puede verificar status ni colisiones y PARÁ. Implement no puede operar con fallback.
+
+Para avanzar de a una task en vez de la feature completa —retomar una task bloqueada, o repartirlas entre devs— existe `/sdd:task [feature_id] [task_id]`, que aplica los mismos gates y el mismo loop TDD.
 
 ## Gates de prerequisitos
 
@@ -29,7 +31,7 @@ Verificá en orden, antes de tocar código:
    - Sin bloque: indicá `No hay evidencia de validación — corré /sdd:validate primero.` y PARÁ.
    - Cualquier campo o lista mal formado: reportá el contrato inválido y PARÁ.
    - Valor mayor que cero: buscá un `## Gate Override` posterior, con `gate: Validate`, `authorized: true` y `validate_iteration` coincidente. Si es válido, continuá sin repreguntar. Si no existe, listá el gate rechazado y PARÁ, salvo que el humano confirme explícitamente que quiere forzarlo.
-7. Intersectá la unión recalculada de `touches` con los de toda otra feature `OPEN` de otro owner. Si hay colisión, reportala y esperá una decisión humana antes de tocar archivos.
+7. Intersectá la unión recalculada de `touches` con los de toda otra entrada `OPEN` de otro owner, sea `type: feature` o `type: fix`; una entrada sin `type` cuenta como `feature`. Si hay colisión, reportá los archivos, el `id`, el `type` y el owner, y esperá una decisión humana antes de tocar archivos.
 
 Si el humano confirmó un override y el gate de colisiones quedó libre, agregá antes de tocar código:
 

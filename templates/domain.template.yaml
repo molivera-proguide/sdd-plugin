@@ -1,0 +1,32 @@
+# Plantilla del grafo de dominio — /sdd:scan genera graph/domain.yaml con esta estructura.
+#
+# El grafo acota la exploración: ante una tarea, el agente identifica acá el dominio
+# afectado y lee los archivos listados en `files` en vez de escanear el codebase.
+#
+# El grafo nunca excluye una ruta declarada en los `touches` de una task: esas se leen
+# siempre, esté o no el grafo actualizado.
+#
+# Límite: 80 líneas por dominio.
+
+meta:
+  generated_by: sdd-scan
+  commit: null # SHA del commit contra el que se generó, para drift tracking
+  updated: YYYY-MM-DD
+
+domains: {}
+# Ejemplo de dominio. Los dominios son agrupaciones funcionales de negocio,
+# no carpetas técnicas:
+#
+#   auth:
+#     description: "Autenticación y sesiones"
+#     entities: [User, Session]
+#     services: [useAuth, tokenService]
+#     components: [LoginForm, SessionGuard]
+#     storage: localStorage        # localStorage | api | db | none
+#     features: [001-login]        # ids de specs/_registry/features.yaml
+#     depends_on: []               # otros dominios
+#     files:                       # rutas exactas — la clave del ahorro de contexto
+#       types: [src/types/auth.ts]
+#       services: [src/services/token.ts]
+#       components: [src/components/auth/]
+#       tests: [src/services/token.test.ts]

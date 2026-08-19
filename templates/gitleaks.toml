@@ -1,0 +1,30 @@
+# Plantilla — copiala a .gitleaks.toml en la raíz del proyecto.
+#
+# Extiende las reglas por defecto de gitleaks y excluye los falsos positivos
+# propios del modelo SDD: los artefactos documentan FORMATOS de credenciales
+# con placeholders, nunca credenciales reales.
+#
+# El modelo prohíbe que un secreto entre a un artefacto versionado: /sdd:refine
+# y /sdd:scan lo detectan y lo referencian como variable de entorno. Esta config
+# es la red de seguridad, no el control primario.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders documentales del modelo SDD"
+
+# Los artefactos generados documentan formatos, no valores.
+paths = [
+  '''specs/.*/plan\.md''',
+  '''specs/.*/constitution\.md''',
+  '''existing-arch\.md''',
+]
+
+# Placeholders explícitos que usan los artefactos al referenciar variables de entorno.
+regexes = [
+  '''tu-api-token''',
+  '''tu@email\.com''',
+  '''\$\{[A-Z_]+\}''',
+  '''process\.env\.[A-Z_]+''',
+]

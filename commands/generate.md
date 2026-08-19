@@ -75,13 +75,13 @@ Límites obligatorios: `constitution.md` ≤ 60 líneas, `spec.md` ≤ 80, `plan
 
 ## 4. Chequear colisiones antes de escribir
 
-Calculá la unión de todos los `touches` de `tasks.md` e intersectala con cada feature `OPEN` de otro owner en el registro.
+Calculá la unión de todos los `touches` de `tasks.md` e intersectala con cada entrada `OPEN` de otro owner en el registro, sea `type: feature` o `type: fix`. Una entrada sin `type` cuenta como `feature`.
 
 Si hay intersección, mostrala así y esperá decisión humana:
 
 ```text
-⚠️ COLISIÓN: esta feature toca [archivos], también en curso en [feature_id]
-(owner: [nombre], sprint: [sprint]).
+⚠️ COLISIÓN: esta feature toca [archivos], también en curso en [id]
+(type: [feature o fix], owner: [nombre], sprint: [sprint]).
 ```
 
 No escribas ningún artefacto, status ni entrada de registro hasta que la colisión se resuelva mediante coordinar, secuenciar o dividir.
@@ -90,7 +90,7 @@ No escribas ningún artefacto, status ni entrada de registro hasta que la colisi
 
 Cuando el gate de colisiones esté libre:
 
-1. Copiá el brief confirmado, sin reinterpretarlo, a `specs/[feature_id]/input.md`. Este snapshot queda ligado a la feature; ejecuciones posteriores de refine pueden reemplazar el `input.md` de la raíz sin cambiar features abiertas.
+1. Copiá el brief confirmado, sin reinterpretarlo, a `specs/[feature_id]/input.md`. Conservá íntegra su sección `## Drafts consumidos`: es la traza que usa refine para no volver a consumir esos borradores en la feature siguiente. Si el brief no la trae, seguí sin exigirla. Este snapshot queda ligado a la feature; ejecuciones posteriores de refine pueden reemplazar el `input.md` de la raíz sin cambiar features abiertas.
 2. Escribí los cuatro artefactos en `specs/[feature_id]/`.
 3. Creá `specs/[feature_id]/feature.status.md` exactamente con:
 
@@ -106,13 +106,17 @@ Cuando el gate de colisiones esté libre:
    ```yaml
    features:
      - id: [feature_id]
+       type: feature
        status: OPEN
        domain: [dominio]
        owner: [owner]
        sprint: [sprint o null]
        created: [fecha ISO 8601]
+       closed: null
        touches: [lista de rutas]
        decisions: []
    ```
 
-5. Verificá de nuevo el snapshot, los límites, la existencia de los cuatro artefactos y que toda task use el checkbox canónico.
+   `type: feature` va explícito. Una entrada sin `type` se interpreta como `feature` por retrocompatibilidad, pero las nuevas lo declaran: `/sdd:fix` escribe `type: fix` y los consumidores necesitan distinguirlas. Si el registro no existe todavía, creá su encabezado desde `${CLAUDE_PLUGIN_ROOT}/templates/features.template.yaml`.
+
+5. Verificá de nuevo el snapshot —incluida su sección `## Drafts consumidos` cuando el brief la traiga—, los límites, la existencia de los cuatro artefactos y que toda task use el checkbox canónico.

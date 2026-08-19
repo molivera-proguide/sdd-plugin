@@ -12,7 +12,7 @@ Cargá `sdd:governance` antes de empezar.
 
 Usá `$ARGUMENTS` si contiene un único `feature_id` válido y su carpeta existe. Sin argumento:
 
-1. Usá la única entrada `OPEN` de `specs/_registry/features.yaml`.
+1. Usá la única entrada `OPEN` de `specs/_registry/features.yaml` cuyo `type` sea `feature` o esté ausente. Ignorá las entradas `type: fix`: se cierran en `/sdd:fix`, no pasan por este gate.
 2. Si hay varias, listá `id`, `owner` y `sprint`, preguntá cuál revisar y PARÁ.
 3. Si el registro no existe, reportá que review no puede cerrar la feature y PARÁ.
 4. Exigí que `feature.status.md` y la entrada del registro existan, estén `OPEN` y coincidan. Si no, reportá la inconsistencia y PARÁ.
@@ -26,7 +26,9 @@ Antes de revisar código:
 3. Exigí que todas las tasks canónicas estén `[x]` y que haya al menos una.
 4. Recalculá la unión de `touches` de las tasks y exigí que coincida con la entrada del registro.
 5. Validá el último `## Validate` y el eventual `## Gate Override`: origin/iteración/lista de gaps deben ser válidos; un override debe ser posterior y referenciar esa iteración.
-6. Exigí que el último bloque `## Implement` sea físicamente posterior al Validate/F3O habilitante y tenga `command_origin: sdd-implement`, `tasks_completadas: N/N` coincidente con `tasks.md`, `tests: PASS`, `lint`/`build` en `PASS` o `N/A`, y `gate_override: true|false`. Si `gate_override: true`, debe existir F3O vigente; si es `false`, el Validate debe tener cero gaps. Si falta o está mal formado: indicá `No hay evidencia válida de implementación — corré /sdd:implement primero.` y PARÁ.
+   - Si hay bloques `## Task` con `fuera_de_orden: true`, exigí para cada uno un `## Task Override` físicamente anterior que referencie el mismo `TNNN`. Una task adelantada sin ese bloque es un salto de gate sin autorizar: reportalo y PARÁ. Con el override presente, el salto es legítimo; mencionalo en el reporte para que quede a la vista de quien lea el cierre.
+   - Una task `[x]` sin bloque `## Task` no es un hallazgo: `/sdd:implement` no escribe esos bloques.
+6. Exigí que el último bloque `## Implement` sea físicamente posterior al Validate/F3O habilitante y tenga `command_origin: sdd-implement` o `command_origin: sdd-task`, `tasks_completadas: N/N` coincidente con `tasks.md`, `tests: PASS`, `lint`/`build` en `PASS` o `N/A`, y `gate_override: true|false`. Los dos orígenes valen igual: `/sdd:task` escribe este bloque cuando completa la última task pendiente. Cualquier otro valor de `command_origin` es inválido. Si `gate_override: true`, debe existir F3O vigente; si es `false`, el Validate debe tener cero gaps. Si falta o está mal formado: indicá `No hay evidencia válida de implementación — corré /sdd:implement primero.` y PARÁ.
 7. Determiná `source_root` desde `plan.md`; si existe `existing-arch.md`, su valor tiene prioridad. Si el directorio o el código esperado no existe, reportá la inconsistencia y PARÁ. Nunca asumas `app/`.
 
 ## Leer evidencia
@@ -50,6 +52,16 @@ Si existe un bloque `## E2E` en métricas —puede provenir de `/sdd-e2e`, que n
 - Un caso `passed` cubre funcionalmente los `requisitos_cubiertos`.
 - Un caso `failed` es bloqueante y cuenta como hallazgo real.
 - Un caso `needs_calibration` no es bug ni cobertura; queda pendiente de calibración.
+
+### 2b. Checklist manual opcional
+
+Si existe `specs/[feature_id]/checklist.md` —lo genera `/sdd:checklist`—, leélo e incorporalo:
+
+- Contá los ítems `- [ ] CHKNNN` sin marcar: son verificaciones humanas pendientes.
+- Un ítem marcado `- [x]` cuenta como verificado por el humano; no lo revalides por tu cuenta ni lo desmarques.
+- **No marques ningún ítem vos**, ni siquiera cuando puedas comprobar el comportamiento leyendo el código. Ese archivo es evidencia de juicio humano; si el agente lo completa, deja de medir lo que existe para medir.
+
+Si el archivo no existe, la feature no tiene capa manual y el campo correspondiente del bloque final va en `N/A`. No lo trates como gap: generar el checklist es opcional.
 
 ### 3. UI y flujo
 
@@ -86,6 +98,9 @@ Mostrá:
 - [failed bloqueantes]
 - [needs_calibration no bloqueantes]
 
+### 📋 Checklist manual
+- [ítems CHKNNN sin marcar, o "sin checklist" o "completo"]
+
 ### 🎨 Gaps de UI
 - [requisitos no cubiertos]
 
@@ -96,7 +111,11 @@ Mostrá:
 [APROBADO o PENDIENTE — resumen]
 ```
 
-El resultado solo puede ser `APROBADO` cuando test/lint/build aplicables pasan y hay cero criterios sin test, criterios sin implementar, gaps de UI, casos E2E `failed`, implementaciones fuera de scope y hallazgos estructurales sin resolver o aceptar explícitamente. En cualquier otro caso debe ser `PENDIENTE` y no se modifica el status.
+El resultado solo puede ser `APROBADO` cuando test/lint/build aplicables pasan y hay cero criterios sin test, criterios sin implementar, gaps de UI, casos E2E `failed`, implementaciones fuera de scope y hallazgos estructurales sin resolver o aceptar explícitamente.
+
+Además, si existe `specs/[feature_id]/checklist.md`, exigí cero ítems `CHK` sin marcar. Si no existe, esta condición no aplica: un checklist ausente nunca bloquea.
+
+En cualquier otro caso el resultado debe ser `PENDIENTE` y no se modifica el status.
 
 ## Registrar review
 
@@ -112,6 +131,7 @@ Agregá al final de `metrics/[feature_id]-metrics.md`:
 - criterios_sin_implementar: [entero]
 - gaps_ui: [entero]
 - hallazgos_e2e: [entero de casos failed]
+- checklist_pendientes: [entero, o N/A si no existe checklist.md]
 - structural_issues: [entero]
 
 ### Hallazgos accionables
@@ -119,6 +139,8 @@ Agregá al final de `metrics/[feature_id]-metrics.md`:
 ```
 
 El valor de `resultado` debe ser exactamente `APROBADO` o `PENDIENTE`. Si es `PENDIENTE`, persistí cada bloqueo como una línea `RNNN`; si es `APROBADO`, escribí `- ninguno`. El dispatcher lee solo el último bloque `## Review`; nunca uses expresiones como `NO APROBADO`.
+
+`checklist_pendientes` es el único campo que admite `N/A`, y solo cuando `specs/[feature_id]/checklist.md` no existe. Los demás contadores son enteros siempre.
 
 ## Cerrar la feature
 
@@ -135,5 +157,5 @@ Inmediatamente después de registrar un resultado `APROBADO`:
    last_command: sdd-review
    ```
 
-3. En `specs/_registry/features.yaml`, actualizá la misma entrada a `status: CLOSED` y agregá `closed`. Si existe `DECISIONS.md`, completá `decisions` con sus entradas.
+3. En `specs/_registry/features.yaml`, actualizá la misma entrada a `status: CLOSED` y agregá `closed`. Si existe `DECISIONS.md`, verificá que `decisions` liste los IDs `DNNN` de toda entrada cuyo `alcance` sea esta feature; agregá los que falten sin quitar ninguno. `/sdd:log` los sincroniza al escribir, así que acá solo se completa lo que haya quedado suelto.
 4. Si la feature tocó rutas ausentes de `graph/domain.yaml`, avisá que el grafo quedó desactualizado.
